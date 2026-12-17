@@ -53,6 +53,14 @@ export-session-splats.cmd = "python -m vis.export_session_splats {{ args }}"
 export-session-splats.args = [
   { "arg" = "args", "default" = "--help" },  # e.g. "--run <run folder>"
 ]
+split-sessions.cmd = "python -m splat.split_sessions {{ args }}"
+split-sessions.args = [
+  { "arg" = "args", "default" = "--help" },  # e.g. "--config splat/configs/<exp>.yaml"
+]
+run-sessions.cmd = "python -m splat.run_sessions {{ args }}"
+run-sessions.args = [
+  { "arg" = "args", "default" = "--help" },  # e.g. "--config splat/configs/<exp>.yaml"
+]
 
 [feature.lightglue.dependencies]
 python = "*"

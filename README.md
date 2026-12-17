@@ -55,6 +55,7 @@ The code lives in two repositories: this one (method-independent evaluation, pos
 | `eval/` | Scoring: `evaluate_rpe.py` (the accuracy metric), `collect_ablation_metrics.py` (one csv row per run); annotation tools; `check_reference_poses.py` |
 | `posthoc/` | The post-hoc baselines: `posthoc_same_evidence.py` (Sim(3), Sim(3) + BA), `posthoc_registration.py` (COLMAP + ICP, COLMAP + BUFFER-X), `collect_posthoc_table.py` (all post-hoc results of a run) |
 | `vis/` | Point clouds coloured by session, the Rerun viewer, Gaussian-splat export |
+| `splat/` | Per-session Gaussian splatting on a joint run (Fast-PGSR, one model per session in the joint frame) |
 | `scripts/` | Nerfstudio training and small utilities (`view_distance_matrix.py`, `sequence_stats.py`) |
 | `reprojection/<DATASET>/<sequence>/` | The annotations: `evaluation_points_<years>.csv`, one file per pair of sessions |
 | `paths.py`, `constants.py`, `utilities.py`, `third_party/` | Shared paths, plot colours, helpers, COLMAP's model reader |
@@ -341,6 +342,28 @@ The annotations used in the paper are included; to make new ones:
 - Rerun viewer: `pixi run -e rerun-viewer rerun-viewer "--run <run>"`
 - Gaussian splats per survey: `pixi run -e lightglue export-session-splats "--run <run>"`; Nerfstudio training:
   `pixi run train-splatfacto "--run <run> --dry-run"`
+
+## Per-Session Gaussian Splatting
+
+Work in progress (branch `3dgs`). One Fast-PGSR model is trained per survey on that survey's images only, with the
+joint run's camera poses, so all models share the joint world frame and can be rendered together without any
+alignment. Fast-PGSR is a separate checkout with its own pixi env; set its path as `fastgs_root` in the config.
+
+```bash
+CFG=splat/configs/exp_sesoko-subsets_ours-fastpgsr.yaml
+pixi run -e lightglue split-sessions "--config $CFG"   # undistorted per-survey datasets, 2 initialisations
+pixi run -e lightglue run-sessions "--config $CFG"     # train, mesh, test metrics, cross-survey renders
+pixi run -e lightglue rerun-viewer "--run <run> --splat-dir <OUT>/cross/pruned/splats"
+```
+
+- Input: the Ours run of `sequence` (`experiments.ours`); output: `<VSLAMLAB_EVALUATION>/<output_experiment>/<DATASET>/<sequence>/`
+  (layout in `splat/common.py`). Add `--sequence sskall-s05` to either command for another subset.
+- Initialisations: `pruned` (joint 3D points the survey sees at least twice) and `retri` (re-triangulated from the
+  survey's own matches only: cross-survey pairs removed from a copy of the database, joint poses fixed).
+- Per-dataset Fast-PGSR settings in scene units (position learning rate scaled to depth, mesh depth and voxel) are
+  suggested in `<OUT>/<init>/<survey>/scene.yaml`; the config's `overrides` replace them.
+- `<OUT>/cross/<init>/summary.yaml`: PSNR of each model at each survey's test views, and depth agreement between
+  models (the alignment check, independent of appearance).
 
 ## Included Repositories
 

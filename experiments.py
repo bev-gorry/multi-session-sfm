@@ -9,6 +9,7 @@ A run folder is <VSLAMLAB_EVALUATION>/<experiment>/<DATASET>/<sequence>. Experim
            colmap          COLMAP, exhaustive SIFT over all pairs, nothing learned
            sessions        each session reconstructed alone (the input of the post-hoc baselines)
            mapanything     MapAnything
+           ours-fastpgsr   per-session Fast-PGSR models on the Ours run's poses (splat/, not a reconstruction)
 
 Ablations on sskall-s05 (all else as Ours):
   exp_ablation-features_<features>-<matcher>   features x matcher; SuperPoint + LightGlue is Ours itself and

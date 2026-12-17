@@ -1,0 +1,14 @@
+# Per-session Fast-PGSR on the joint (Ours) reconstruction of a Sesoko subset.
+# Input run:  <VSLAMLAB_EVALUATION>/<ours(sequence)>/<DATASET>/<sequence>      (experiments.py)
+# Output:     <VSLAMLAB_EVALUATION>/<output_experiment>/<DATASET>/<sequence>  (splat/common.py lists its layout)
+sequence: sskall-s01                       # override per call with --sequence
+output_experiment: exp_sesoko-subsets_ours-fastpgsr
+fastgs_root: ~/Repos/FastGS                # Fast-PGSR checkout with its own pixi env
+inits: [pruned, retri]
+
+# Extra train.py flags. --position_lr_init/final and --multi_view_max_dis come from each dataset's scene.yaml
+# unless set in overrides.
+train_args: [--eval]
+# Extra render.py flags. --max_depth comes from scene.yaml unless set in overrides.
+render_args: [--use_depth_filter]
+overrides: {}                              # e.g. {position_lr_init: 1.6e-5, max_depth: 4.0}
