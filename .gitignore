@@ -1,0 +1,42 @@
+# pixi / environments
+.pixi/
+.env
+.envrc
+
+# python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# python packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+.wheels/
+
+# C extensions
+*.so
+
+# virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDEs
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+._*
+
+# project outputs
+outputs/
+baselines/
+arguments/
+
+reviews/*
+reprojection/**/results/

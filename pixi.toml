@@ -1,0 +1,106 @@
+[workspace]
+authors = ["bev-gorry <beverley_g@hotmail.com>"]
+channels = ["conda-forge", "nvidia/label/cuda-12.0.0"]
+name = "multi-session-sfm"
+platforms = ["linux-64", "osx-arm64"]
+version = "0.1.0"
+
+[environments]
+default = { features = ["pipeline"], no-default-feature = true }
+lightglue = { features = ["pipeline", "lightglue"], no-default-feature = true }
+rerun-viewer = { features = ["rerun-viewer"], no-default-feature = true }
+annotate = { features = ["annotate"], no-default-feature = true }
+
+##### Full pipeline #####
+[feature.pipeline]
+platforms = ["linux-64"]
+
+[feature.pipeline.tasks]
+train-splatfacto.cmd = "python -m scripts.train_nerfstudio {{ args }}"
+train-splatfacto.args = [
+  { "arg" = "args", "default" = "--help" },  # e.g. "--run <run folder>"
+]
+
+[feature.pipeline.dependencies]
+python = "*"
+opencv = "*"
+matplotlib = "*"
+pyyaml = "*"
+pandas = "*"
+seaborn = "*"
+tqdm = "*"
+pytorch-gpu = "*"
+torchvision = ">=0.3"
+huggingface_hub = ">=1.18.0,<2"
+open3d = ">=0.19.0"
+
+[feature.pipeline.system-requirements]
+cuda = "12.0"
+
+##### LightGlue #####
+[feature.lightglue]
+channels = ["https://prefix.dev/conda-forge"]
+platforms = ["linux-64"]
+
+[feature.lightglue.tasks]
+submodule-update-lightglue.cmd = "git submodule update --init --recursive baselines/LightGlue"
+install = {cmd = "python -m pip install -e .", cwd = "baselines/LightGlue", depends-on = ["submodule-update-lightglue"]}
+rerun-viewer.cmd = "python -m vis.rerun_viewer {{ args }}"
+rerun-viewer.args = [
+  { "arg" = "args", "default" = "--help" },  # e.g. "--run <run folder>"
+]
+export-session-splats.cmd = "python -m vis.export_session_splats {{ args }}"
+export-session-splats.args = [
+  { "arg" = "args", "default" = "--help" },  # e.g. "--run <run folder>"
+]
+
+[feature.lightglue.dependencies]
+python = "*"
+opencv = "*"
+matplotlib = "*"
+pyyaml = "*"
+pandas = "*"
+seaborn = "*"
+tqdm = "*"
+pytorch-gpu = "*"
+torchvision = ">=0.3"
+kornia = ">=0.6.11"
+open3d = ">=0.19.0"
+transforms3d = ">=0.4.2,<0.5"
+rerun-sdk = ">=0.33,<0.34"
+pip = "*"
+
+##### Rerun Viewer #####
+[feature.rerun-viewer]
+channels = ["https://prefix.dev/conda-forge"]
+platforms = ["linux-64", "osx-arm64"]
+
+[feature.rerun-viewer.tasks]
+rerun-viewer.cmd = "python -m vis.rerun_viewer {{ args }}"
+rerun-viewer.args = [
+  { "arg" = "args", "default" = "--help" },  # e.g. "--run <run folder>"
+]
+
+[feature.rerun-viewer.dependencies]
+python = ">=3.11,<3.13"
+numpy = "*"
+pandas = "*"
+py-opencv = "*"
+pyyaml = "*"
+rerun-sdk = ">=0.33,<0.34"
+tqdm = "*"
+
+##### Annotation (re-clicking for the annotator study; torch-free, also on macOS) #####
+[feature.annotate]
+channels = ["https://prefix.dev/conda-forge"]
+platforms = ["linux-64", "osx-arm64"]
+
+[feature.annotate.tasks]
+reclick.cmd = "python eval/reclick_eval_points.py"
+
+[feature.annotate.dependencies]
+python = ">=3.11,<3.13"
+numpy = "*"
+pandas = "*"
+matplotlib = "*"
+py-opencv = "*"

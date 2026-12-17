@@ -1,0 +1,10 @@
+[submodule "baselines/nerfstudio"]
+	path = baselines/nerfstudio
+	url = https://github.com/Tobias-Fischer/nerfstudio
+[submodule "baselines/VSLAM_LAB"]
+	path = baselines/VSLAM_LAB
+	url = https://github.com/bev-gorry/VSLAM-LAB.git
+	branch = main
+[submodule "baselines/LightGlue"]
+	path = baselines/LightGlue
+	url = https://github.com/cvg/LightGlue.git
